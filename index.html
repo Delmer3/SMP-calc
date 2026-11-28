@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light" data-color="orange">
+<head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#f97316">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерфейс старшего состава СМП</title>
+<style>
+  /* ═══════════════ БАЗОВЫЕ ПЕРЕМЕННЫЕ ═══════════════ */
+  :root {
+    --radius: 14px;
+    --red-word: #dc2626;
+    --instr: #d97706; --instr-soft: #fef3c7;
+    --lunch-bg: #fff6ec; --lunch-border: #ffd9b0; --lunch-text: #9a4a12; --lunch-accent: #f97316;
+    --warn-bg: #fef3c7; --warn-text: #92400e; --warn-border: #f59e0b;
+    --err-bg: #fee2e2; --err-text: #b91c1c; --err-border: #ef4444;
+    --good-bg: #dcfce7; --good-text: #15803d; --good-border: #22c55e;
+    --spin-fg: #ffffff; --spin-sep: rgba(255,255,255,.35);
+  }
+  [data-theme="dark"] {
+    --text: #dbe7f8; --text-muted: #8ea8cb; --text-dim: #5f7a9e;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.35); --shadow: 0 2px 8px rgba(0,0,0,.4); --shadow-lg: 0 14px 34px rgba(0,0,0,.55);
+    --spin-fg: #cfe0f5; --spin-sep: rgba(255,255,255,.12);
+    --red-word: #f87171;
+    --instr: #fbbf24; --instr-soft: #3a2e0d;
+    --lunch-bg: #2a1c10; --lunch-border: #5c3a1a; --lunch-text: #fdba74; --lunch-accent: #fb923c;
+    --warn-bg: #3a2e0d; --warn-text: #fcd34d; --warn-border: #b45309;
+    --err-bg: #3b1616; --err-text: #fca5a5; --err-border: #b91c1c;
+    --good-bg: #14301f; --good-text: #86efac; --good-border: #22c55e;
+  }
+  [data-color="blue"] { --bg:#eef4fb; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#dbe8fb 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#e6f0ff 0%,transparent 55%),#eef4fb; --surface:#fff; --surface-2:#f5f9ff; --border:#d4e2f5; --border-soft:#e7effb; --text:#10233f; --text-muted:#5a7394; --text-dim:#8aa1bf; --accent:#2f6fed; --accent-hover:#1e58d0; --accent-soft:#dbe8ff; --accent-glow:rgba(47,111,237,.22); --spin-bg:#2f6fed; --spin-bg-hover:#1e58d0; --bar-bg:linear-gradient(135deg,#12305e 0%,#1c4a8f 100%); --bar-main:#8fb8ff; --bar-text:#fff; --bar-muted:#9db6da; --shadow-sm:0 1px 2px rgba(16,35,63,.05); --shadow:0 2px 8px rgba(16,35,63,.07); --shadow-lg:0 14px 34px rgba(16,35,63,.20); }
+  [data-theme="dark"][data-color="blue"] { --bg:#0b1526; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#12294a 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#0f2340 0%,transparent 55%),#0b1526; --surface:#121f36; --surface-2:#0f1a2e; --border:#1f3554; --border-soft:#182842; --text:#dbe7f8; --text-muted:#8ea8cb; --text-dim:#5f7a9e; --accent:#5b9bff; --accent-hover:#86b6ff; --accent-soft:#173a6b; --accent-glow:rgba(91,155,255,.28); --spin-bg:#23405f; --spin-bg-hover:#2f5478; --bar-bg:linear-gradient(135deg,#071021 0%,#0f2547 100%); --bar-main:#8fb8ff; --bar-text:#dbe7f8; --bar-muted:#7f9bc4; }
+  [data-color="pink"] { --bg:#fdf2f8; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#fce7f3 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#fdf2f8 0%,transparent 55%),#fdf2f8; --surface:#fff; --surface-2:#fcf0f7; --border:#fbcfe8; --border-soft:#fce7f3; --text:#3b0a22; --text-muted:#8a5b72; --text-dim:#b99db0; --accent:#db2777; --accent-hover:#be185d; --accent-soft:#fce7f3; --accent-glow:rgba(219,39,119,.22); --spin-bg:#db2777; --spin-bg-hover:#be185d; --bar-bg:linear-gradient(135deg,#4a0e2b 0%,#831843 100%); --bar-main:#f9a8d4; --bar-text:#fff; --bar-muted:#d4a5b8; --shadow-sm:0 1px 2px rgba(59,10,34,.05); --shadow:0 2px 8px rgba(59,10,34,.07); --shadow-lg:0 14px 34px rgba(59,10,34,.20); }
+  [data-theme="dark"][data-color="pink"] { --bg:#1a0b14; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#3d0f26 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#2d0b1d 0%,transparent 55%),#1a0b14; --surface:#240f1c; --surface-2:#1a0b14; --border:#4d1a33; --border-soft:#361224; --text:#f4dbe8; --text-muted:#c48fae; --text-dim:#8f6277; --accent:#f472b6; --accent-hover:#f9a8d4; --accent-soft:#5c0d30; --accent-glow:rgba(244,114,182,.28); --spin-bg:#3d0f26; --spin-bg-hover:#551337; --bar-bg:linear-gradient(135deg,#1a050e 0%,#3d0f26 100%); --bar-main:#f9a8d4; --bar-text:#f4dbe8; --bar-muted:#b87a98; }
+  [data-color="green"] { --bg:#f0fdf4; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#dcfce7 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#f0fdf4 0%,transparent 55%),#f0fdf4; --surface:#fff; --surface-2:#f2fbf5; --border:#bbf7d0; --border-soft:#dcfce7; --text:#052e16; --text-muted:#4d7c5a; --text-dim:#86b899; --accent:#16a34a; --accent-hover:#15803d; --accent-soft:#dcfce7; --accent-glow:rgba(22,163,74,.22); --spin-bg:#16a34a; --spin-bg-hover:#15803d; --bar-bg:linear-gradient(135deg,#052e16 0%,#166534 100%); --bar-main:#86efac; --bar-text:#fff; --bar-muted:#9db6a8; --shadow-sm:0 1px 2px rgba(5,46,22,.05); --shadow:0 2px 8px rgba(5,46,22,.07); --shadow-lg:0 14px 34px rgba(5,46,22,.20); }
+  [data-theme="dark"][data-color="green"] { --bg:#03140a; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#0a2e17 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#061f0f 0%,transparent 55%),#03140a; --surface:#0a2112; --surface-2:#061a0d; --border:#14522b; --border-soft:#0d3b1e; --text:#d4f4df; --text-muted:#86b89a; --text-dim:#5a8c6d; --accent:#4ade80; --accent-hover:#86efac; --accent-soft:#0a2e17; --accent-glow:rgba(74,222,128,.28); --spin-bg:#0d3b1e; --spin-bg-hover:#14522b; --bar-bg:linear-gradient(135deg,#02140a 0%,#0a2e17 100%); --bar-main:#86efac; --bar-text:#d4f4df; --bar-muted:#7fae8f; }
+  [data-color="purple"] { --bg:#f5f3ff; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#ede9fe 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#f5f3ff 0%,transparent 55%),#f5f3ff; --surface:#fff; --surface-2:#f8f6ff; --border:#ddd6fe; --border-soft:#ede9fe; --text:#2e1065; --text-muted:#6b5b95; --text-dim:#a395c4; --accent:#7c3aed; --accent-hover:#6d28d9; --accent-soft:#ede9fe; --accent-glow:rgba(124,58,237,.22); --spin-bg:#7c3aed; --spin-bg-hover:#6d28d9; --bar-bg:linear-gradient(135deg,#2e1065 0%,#5b21b6 100%); --bar-main:#c4b5fd; --bar-text:#fff; --bar-muted:#b3a5d4; --shadow-sm:0 1px 2px rgba(46,16,101,.05); --shadow:0 2px 8px rgba(46,16,101,.07); --shadow-lg:0 14px 34px rgba(46,16,101,.20); }
+  [data-theme="dark"][data-color="purple"] { --bg:#110724; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#2e1065 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#1f0a4a 0%,transparent 55%),#110724; --surface:#1c0e3a; --surface-2:#140829; --border:#422980; --border-soft:#2e1c5c; --text:#e3d9f7; --text-muted:#a899cc; --text-dim:#7d6ca3; --accent:#a78bfa; --accent-hover:#c4b5fd; --accent-soft:#2e1065; --accent-glow:rgba(167,139,250,.28); --spin-bg:#2e1c5c; --spin-bg-hover:#422980; --bar-bg:linear-gradient(135deg,#140729 0%,#2e1065 100%); --bar-main:#c4b5fd; --bar-text:#e3d9f7; --bar-muted:#9282b8; }
+  [data-color="cyan"] { --bg:#ecfeff; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#cffafe 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#ecfeff 0%,transparent 55%),#ecfeff; --surface:#fff; --surface-2:#f0fdff; --border:#a5f3fc; --border-soft:#cffafe; --text:#083344; --text-muted:#4b7f8c; --text-dim:#85b8c4; --accent:#0891b2; --accent-hover:#0e7490; --accent-soft:#cffafe; --accent-glow:rgba(8,145,178,.22); --spin-bg:#0891b2; --spin-bg-hover:#0e7490; --bar-bg:linear-gradient(135deg,#083344 0%,#0e7490 100%); --bar-main:#67e8f9; --bar-text:#fff; --bar-muted:#8db6c4; --shadow-sm:0 1px 2px rgba(8,51,68,.05); --shadow:0 2px 8px rgba(8,51,68,.07); --shadow-lg:0 14px 34px rgba(8,51,68,.20); }
+  [data-theme="dark"][data-color="cyan"] { --bg:#041a21; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#0f3d4c 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#072c38 0%,transparent 55%),#041a21; --surface:#0a2833; --surface-2:#061f27; --border:#165668; --border-soft:#0f3d4c; --text:#d4f0f7; --text-muted:#86b8c8; --text-dim:#5c8c9c; --accent:#22d3ee; --accent-hover:#67e8f9; --accent-soft:#164e63; --accent-glow:rgba(34,211,238,.28); --spin-bg:#0f3d4c; --spin-bg-hover:#165668; --bar-bg:linear-gradient(135deg,#041c24 0%,#0f3d4c 100%); --bar-main:#67e8f9; --bar-text:#d4f0f7; --bar-muted:#7facbc; }
+  [data-color="orange"] { --bg:#fff7ed; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#ffedd5 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#fff7ed 0%,transparent 55%),#fff7ed; --surface:#fff; --surface-2:#fffaf2; --border:#fed7aa; --border-soft:#ffedd5; --text:#431407; --text-muted:#9a6a4a; --text-dim:#c49c7f; --accent:#f97316; --accent-hover:#ea580c; --accent-soft:#ffedd5; --accent-glow:rgba(249,115,22,.22); --spin-bg:#f97316; --spin-bg-hover:#ea580c; --bar-bg:linear-gradient(135deg,#431407 0%,#9a3412 100%); --bar-main:#fdba74; --bar-text:#fff; --bar-muted:#c4a48d; --shadow-sm:0 1px 2px rgba(67,20,7,.05); --shadow:0 2px 8px rgba(67,20,7,.07); --shadow-lg:0 14px 34px rgba(67,20,7,.20); }
+  [data-theme="dark"][data-color="orange"] { --bg:#1a0a03; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#4a1c0d 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#2d1007 0%,transparent 55%),#1a0a03; --surface:#241006; --surface-2:#1a0a03; --border:#6b2913; --border-soft:#4a1c0d; --text:#fce8d8; --text-muted:#d4a07c; --text-dim:#9c7358; --accent:#fb923c; --accent-hover:#fdba74; --accent-soft:#431407; --accent-glow:rgba(251,146,60,.28); --spin-bg:#4a1c0d; --spin-bg-hover:#6b2913; --bar-bg:linear-gradient(135deg,#1a0803 0%,#4a1c0d 100%); --bar-main:#fdba74; --bar-text:#fce8d8; --bar-muted:#b88f74; }
+  [data-color="yellow"] { --bg:#fefce8; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#fef9c3 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#fefce8 0%,transparent 55%),#fefce8; --surface:#fff; --surface-2:#fefdf0; --border:#fef08a; --border-soft:#fef9c3; --text:#422006; --text-muted:#99794a; --text-dim:#c4a87f; --accent:#ca8a04; --accent-hover:#a16207; --accent-soft:#fef9c3; --accent-glow:rgba(202,138,4,.22); --spin-bg:#ca8a04; --spin-bg-hover:#a16207; --bar-bg:linear-gradient(135deg,#422006 0%,#854d0e 100%); --bar-main:#fde047; --bar-text:#fff; --bar-muted:#c4b08d; --shadow-sm:0 1px 2px rgba(66,32,6,.05); --shadow:0 2px 8px rgba(66,32,6,.07); --shadow-lg:0 14px 34px rgba(66,32,6,.20); }
+  [data-theme="dark"][data-color="yellow"] { --bg:#1a1502; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#4a2e07 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#2d2005 0%,transparent 55%),#1a1502; --surface:#241d06; --surface-2:#1a1502; --border:#6b430a; --border-soft:#4a2e07; --text:#fcf4d8; --text-muted:#d4b87c; --text-dim:#9c8558; --accent:#facc15; --accent-hover:#fde047; --accent-soft:#422006; --accent-glow:rgba(250,204,21,.28); --spin-bg:#4a2e07; --spin-bg-hover:#6b430a; --bar-bg:linear-gradient(135deg,#1a0f02 0%,#4a2e07 100%); --bar-main:#fde047; --bar-text:#fcf4d8; --bar-muted:#b8a174; }
+  [data-color="red"] { --bg:#fef2f2; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#fee2e2 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#fef2f2 0%,transparent 55%),#fef2f2; --surface:#fff; --surface-2:#fff5f5; --border:#fecaca; --border-soft:#fee2e2; --text:#450a0a; --text-muted:#996a6a; --text-dim:#c49c9c; --accent:#dc2626; --accent-hover:#b91c1c; --accent-soft:#fee2e2; --accent-glow:rgba(220,38,38,.22); --spin-bg:#dc2626; --spin-bg-hover:#b91c1c; --bar-bg:linear-gradient(135deg,#450a0a 0%,#991b1b 100%); --bar-main:#fca5a5; --bar-text:#fff; --bar-muted:#c49c9c; --shadow-sm:0 1px 2px rgba(69,10,10,.05); --shadow:0 2px 8px rgba(69,10,10,.07); --shadow-lg:0 14px 34px rgba(69,10,10,.20); }
+  [data-theme="dark"][data-color="red"] { --bg:#1a0505; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#4a0f0f 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#2d0808 0%,transparent 55%),#1a0505; --surface:#240a0a; --surface-2:#1a0505; --border:#6b1414; --border-soft:#4a0f0f; --text:#fcd8d8; --text-muted:#d49c9c; --text-dim:#9c6a6a; --accent:#f87171; --accent-hover:#fca5a5; --accent-soft:#450a0a; --accent-glow:rgba(248,113,113,.28); --spin-bg:#4a0f0f; --spin-bg-hover:#6b1414; --bar-bg:linear-gradient(135deg,#1a0303 0%,#4a0f0f 100%); --bar-main:#fca5a5; --bar-text:#fcd8d8; --bar-muted:#b88f8f; }
+  [data-color="brown"] { --bg:#fdf8f0; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#fef3c7 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#fdf8f0 0%,transparent 55%),#fdf8f0; --surface:#fff; --surface-2:#fcf7f0; --border:#fde68a; --border-soft:#fef3c7; --text:#451a03; --text-muted:#8c6b4a; --text-dim:#b89c7f; --accent:#92400e; --accent-hover:#78350f; --accent-soft:#fef3c7; --accent-glow:rgba(146,64,14,.22); --spin-bg:#92400e; --spin-bg-hover:#78350f; --bar-bg:linear-gradient(135deg,#451a03 0%,#78350f 100%); --bar-main:#fcd34d; --bar-text:#fff; --bar-muted:#b8a68d; --shadow-sm:0 1px 2px rgba(69,26,3,.05); --shadow:0 2px 8px rgba(69,26,3,.07); --shadow-lg:0 14px 34px rgba(69,26,3,.20); }
+  [data-theme="dark"][data-color="brown"] { --bg:#1a0f05; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#4a2405 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#2d1703 0%,transparent 55%),#1a0f05; --surface:#241608; --surface-2:#1a0f05; --border:#6b3407; --border-soft:#4a2405; --text:#fce8d8; --text-muted:#d4a87c; --text-dim:#9c7f58; --accent:#fbbf24; --accent-hover:#fcd34d; --accent-soft:#451a03; --accent-glow:rgba(251,191,36,.28); --spin-bg:#4a2405; --spin-bg-hover:#6b3407; --bar-bg:linear-gradient(135deg,#1a0901 0%,#4a2405 100%); --bar-main:#fcd34d; --bar-text:#fce8d8; --bar-muted:#b89c7f; }
+  [data-color="gray"] { --bg:#f8fafc; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#f1f5f9 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#f8fafc 0%,transparent 55%),#f8fafc; --surface:#fff; --surface-2:#f8fafc; --border:#e2e8f0; --border-soft:#f1f5f9; --text:#0f172a; --text-muted:#64748b; --text-dim:#94a3b8; --accent:#64748b; --accent-hover:#475569; --accent-soft:#f1f5f9; --accent-glow:rgba(100,116,139,.22); --spin-bg:#64748b; --spin-bg-hover:#475569; --bar-bg:linear-gradient(135deg,#1e293b 0%,#334155 100%); --bar-main:#cbd5e1; --bar-text:#fff; --bar-muted:#94a3b8; --shadow-sm:0 1px 2px rgba(15,23,42,.05); --shadow:0 2px 8px rgba(15,23,42,.07); --shadow-lg:0 14px 34px rgba(15,23,42,.20); }
+  [data-theme="dark"][data-color="gray"] { --bg:#0f172a; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#1e293b 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#0f172a 0%,transparent 55%),#0f172a; --surface:#1e293b; --surface-2:#0f172a; --border:#334155; --border-soft:#1e293b; --text:#e2e8f0; --text-muted:#94a3b8; --text-dim:#64748b; --accent:#94a3b8; --accent-hover:#cbd5e1; --accent-soft:#1e293b; --accent-glow:rgba(148,163,184,.28); --spin-bg:#2a3748; --spin-bg-hover:#3b4a5e; --bar-bg:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); --bar-main:#cbd5e1; --bar-text:#e2e8f0; --bar-muted:#94a3b8; }
+  [data-color="black"] { --bg:#f5f5f5; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#e5e5e5 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#f5f5f5 0%,transparent 55%),#f5f5f5; --surface:#fff; --surface-2:#f9f9f9; --border:#e0e0e0; --border-soft:#f0f0f0; --text:#1a1a1a; --text-muted:#666; --text-dim:#999; --accent:#1e293b; --accent-hover:#0f172a; --accent-soft:#e2e8f0; --accent-glow:rgba(30,41,59,.22); --spin-bg:#1e293b; --spin-bg-hover:#0f172a; --bar-bg:linear-gradient(135deg,#0f172a 0%,#1e293b 100%); --bar-main:#94a3b8; --bar-text:#fff; --bar-muted:#999; --shadow-sm:0 1px 2px rgba(0,0,0,.05); --shadow:0 2px 8px rgba(0,0,0,.07); --shadow-lg:0 14px 34px rgba(0,0,0,.20); }
+  [data-theme="dark"][data-color="black"] { --bg:#000; --bg-grad:radial-gradient(1200px 600px at 10% -10%,#1a1a1a 0%,transparent 60%),radial-gradient(1000px 500px at 100% 0%,#0a0a0a 0%,transparent 55%),#000; --surface:#111; --surface-2:#0a0a0a; --border:#2a2a2a; --border-soft:#1a1a1a; --text:#e5e5e5; --text-muted:#999; --text-dim:#666; --accent:#64748b; --accent-hover:#94a3b8; --accent-soft:#1e293b; --accent-glow:rgba(100,116,139,.28); --spin-bg:#1e293b; --spin-bg-hover:#2d3f55; --bar-bg:linear-gradient(135deg,#020617 0%,#0f172a 100%); --bar-main:#94a3b8; --bar-text:#e5e5e5; --bar-muted:#666; }
+
+  * { box-sizing: border-box; }
+  * { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); background-clip: padding-box; }
+  body { margin:0; padding:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--text); background:var(--bg-grad); background-attachment:fixed; min-height:100vh; transition:background .3s,color .3s; }
+  .red-word { color: var(--red-word); font-weight: 700; }
+  header { position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:14px 22px; background:color-mix(in srgb,var(--surface) 86%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); }
+  .logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--accent),var(--bar-main)); color:#fff; display:grid; place-items:center; font-size:24px; font-weight:800; box-shadow:0 6px 16px var(--accent-glow); flex-shrink:0; transition:background .3s; }
+  .header-text h1 { margin:0 0 2px; font-size:1.1rem; letter-spacing:-.2px; }
+  .header-text p { margin:0; font-size:.78rem; color:var(--text-muted); }
+  #clock { margin-left:auto; text-align:right; font-size:.74rem; color:var(--text-muted); line-height:1.5; }
+  #clock b { color:var(--text); font-size:.95rem; font-variant-numeric:tabular-nums; display:block; }
+  #shiftBadge { display:inline-block; padding:2px 10px; border-radius:999px; font-weight:700; font-size:.68rem; margin-top:4px; }
+  #shiftBadge.day { background:var(--instr-soft); color:var(--instr); }
+  #shiftBadge.night { background:var(--accent-soft); color:var(--accent); }
+  #shiftBadge.lunch { background:var(--lunch-bg); color:var(--lunch-text); }
+  .controls-wrap { display:flex; align-items:center; gap:8px; }
+  .theme-toggle { display:inline-flex; align-items:center; gap:8px; padding:6px 10px 6px 12px; background:var(--surface); border:1px solid var(--border); border-radius:999px; cursor:pointer; user-select:none; box-shadow:var(--shadow-sm); transition:border-color .2s,box-shadow .2s; }
+  .theme-toggle:hover { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  .theme-toggle .icon { font-size:.9rem; opacity:.4; transition:opacity .2s,transform .2s; }
+  [data-theme="light"] .icon-sun, [data-theme="dark"] .icon-moon { opacity:1; transform:scale(1.12); }
+  .switch-track { position:relative; width:38px; height:21px; border-radius:999px; background:var(--border); transition:background .2s; flex-shrink:0; }
+  [data-theme="dark"] .switch-track { background:var(--accent); }
+  .switch-knob { position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .22s cubic-bezier(.4,.1,.2,1); }
+  [data-theme="dark"] .switch-knob { transform:translateX(17px); }
+  .color-picker { position:relative; }
+  .color-btn { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; background:var(--surface); border:1px solid var(--border); border-radius:999px; cursor:pointer; font-family:inherit; font-size:.8rem; font-weight:700; color:var(--text); box-shadow:var(--shadow-sm); transition:border-color .2s,box-shadow .2s; }
+  .color-btn:hover { border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  .color-dot { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid rgba(0,0,0,.1); }
+  .color-menu { position:absolute; top:calc(100% + 8px); right:0; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-lg); width:200px; max-height:300px; overflow-y:auto; opacity:0; pointer-events:none; transform:translateY(-10px); transition:all .2s; z-index:200; display:flex; flex-direction:column; padding:6px; }
+  .color-menu.show { opacity:1; pointer-events:auto; transform:translateY(0); }
+  .color-option { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; font-family:inherit; font-size:.85rem; color:var(--text); transition:background .15s; }
+  .color-option:hover { background:var(--surface-2); }
+  .color-option.active { background:var(--accent-soft); color:var(--accent); font-weight:700; }
+  nav { position:sticky; top:73px; z-index:90; background:color-mix(in srgb,var(--surface) 92%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:10px 22px; display:flex; gap:6px; overflow-x:auto; }
+  nav::-webkit-scrollbar { height:0; }
+  .tab-btn { padding:8px 15px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-muted); font-size:.84rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .15s; font-family:inherit; }
+  .tab-btn:hover { color:var(--text); border-color:var(--accent); }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 4px 12px var(--accent-glow); }
+  main { max-width:1440px; margin:0 auto; padding:22px; }
+  .tab-pane { display:none; animation:fade .2s ease; }
+  .tab-pane.active { display:block; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); margin-bottom:16px; overflow:hidden; box-shadow:var(--shadow); transition:box-shadow .2s,border-color .2s; }
+  .card:hover { box-shadow:var(--shadow-lg); }
+  .card h2 { margin:0; padding:12px 16px; font-size:.74rem; font-weight:800; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); background:var(--surface-2); border-bottom:1px solid var(--border-soft); display:flex; align-items:center; gap:9px; }
+  .card h2::before { content:''; width:4px; height:15px; border-radius:3px; background:var(--accent); flex-shrink:0; }
+  .card.lunch h2 { background:var(--lunch-bg); color:var(--lunch-text); border-bottom-color:var(--lunch-border); }
+  .card.lunch h2::before { background:var(--lunch-accent); }
+  .card.instr h2::before { background:var(--instr); }
+  .card-body { padding:14px 16px; }
+  .card-body p, .card-body li { font-size:.88rem; line-height:1.6; color:var(--text); margin:6px 0; }
+  .card-body ul, .card-body ol { padding-left:20px; margin:6px 0; }
+  .hint { padding:9px 16px; font-size:.78rem; color:var(--text-muted); border-bottom:1px solid var(--border-soft); background:var(--surface-2); line-height:1.45; }
+  .card.lunch .hint { background:var(--lunch-bg); color:var(--lunch-text); }
+  .row { display:flex; align-items:center; gap:10px; padding:8px 16px; border-bottom:1px solid var(--border-soft); transition:background .15s; }
+  .row:last-child { border-bottom:none; }
+  .row:hover { background:var(--surface-2); }
+  .row .label { flex:1; font-size:.89rem; }
+  .row .pts { color:var(--text-dim); font-size:.76rem; white-space:nowrap; min-width:52px; text-align:right; font-variant-numeric:tabular-nums; padding:2px 6px; border-radius:6px; background:var(--surface-2); }
+  .row .sum { min-width:58px; text-align:right; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; font-size:.9rem; }
+  .card.lunch .row .sum { color:var(--lunch-accent); }
+  .card.instr .row .sum { color:var(--instr); }
+  .spin { display:inline-flex; align-items:center; gap:6px; flex-shrink:0; }
+  .spin input[type="number"] { width:54px; padding:6px 7px; text-align:right; font-size:.9rem; font-variant-numeric:tabular-nums; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:8px; font-family:inherit; transition:border-color .15s,box-shadow .15s; }
+  .spin input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  input[type=number] { -moz-appearance:textfield; }
+  .spin-btns { display:inline-flex; flex-direction:column; border-radius:6px; overflow:hidden; box-shadow:var(--shadow-sm); }
+  .spin-btns button { width:22px; height:14px; border:none; background:var(--spin-bg); color:var(--spin-fg); cursor:pointer; padding:0; display:grid; place-items:center; font-size:7px; line-height:1; transition:background .12s; user-select:none; }
+  .spin-btns button:hover { background:var(--spin-bg-hover); }
+  .spin-btns button:first-child { border-bottom:1px solid var(--spin-sep); }
+  .total-wrap { padding:14px 16px; }
+  .total-bar { background:var(--bar-bg); color:var(--bar-text); padding:16px 18px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; box-shadow:var(--shadow-lg); position:relative; overflow:hidden; }
+  .total-bar::after { content:''; position:absolute; inset:0; background:radial-gradient(400px 120px at 100% 0%,rgba(255,255,255,.12),transparent 70%); pointer-events:none; }
+  .totals { display:flex; gap:22px; flex-wrap:wrap; }
+  .total-block .label { color:var(--bar-muted); font-size:.64rem; text-transform:uppercase; letter-spacing:.9px; margin-bottom:4px; white-space:nowrap; }
+  .total-block .value { font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; color:var(--bar-text); }
+  .total-block.main .value { font-size:1.85rem; color:var(--bar-main); }
+  .total-block.instr .value { color:#fbbf24; }
+  .norm-block { padding:0 16px 16px; }
+  .norm-block h3 { font-size:.84rem; margin:4px 0 10px; color:var(--accent); font-weight:700; }
+  .rank-select { width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; font-size:.85rem; margin-bottom:10px; transition:border-color .15s,box-shadow .15s; }
+  .rank-select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  .progress { height:11px; border-radius:999px; background:var(--border-soft); overflow:hidden; border:1px solid var(--border); }
+  .progress i { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--bar-main)); transition:width .45s cubic-bezier(.4,.1,.2,1); }
+  .norm-text { font-size:.82rem; color:var(--text-muted); margin:9px 0 0; }
+  .norm-warn { font-size:.82rem; color:var(--err-text); margin:4px 0 0; min-height:1em; }
+  .rank-check { padding:0 16px 16px; }
+  .rank-check .rk { display:flex; align-items:center; gap:8px; font-size:.86rem; padding:5px 0; }
+  .rank-check .rk .ok { color:var(--good-text); font-weight:800; }
+  .rank-check .rk .no { color:var(--err-text); font-weight:800; }
+  .rank-check .rk b { color:var(--accent); }
+  .note-group-title { font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--err-text); padding:12px 16px 6px; }
+  .note-group-title.good { color:var(--good-text); }
+  .note-list { display:flex; flex-direction:column; gap:4px; padding:0 14px 14px; }
+  .note-item { display:flex; align-items:flex-start; gap:9px; padding:7px 9px; border-radius:8px; cursor:pointer; font-size:.82rem; line-height:1.35; transition:background .15s,color .15s; }
+  .note-item:hover { background:var(--surface-2); }
+  .note-item input[type="checkbox"] { accent-color:var(--accent); width:15px; height:15px; margin-top:1px; flex-shrink:0; cursor:pointer; }
+  .note-item.checked.bad { background:var(--err-bg); color:var(--err-text); }
+  .note-item.checked.good { background:var(--good-bg); color:var(--good-text); }
+  .actions { display:flex; flex-direction:column; gap:8px; }
+  .actions button { width:100%; padding:11px 14px; border-radius:10px; font-family:inherit; font-size:.86rem; font-weight:700; cursor:pointer; border:1px solid; transition:all .15s; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+  .actions .btn-reset { background:var(--err-bg); color:var(--err-text); border-color:var(--err-border); }
+  .actions .btn-reset:hover { background:var(--err-border); color:#fff; }
+  .actions .btn-copy { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 4px 12px var(--accent-glow); }
+  .actions .btn-copy:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+  details { background:var(--surface-2); border:1px solid var(--border); border-radius:10px; margin:6px 0; overflow:hidden; }
+  details summary { cursor:pointer; padding:11px 15px; font-size:.88rem; font-weight:600; list-style:none; transition:background .15s; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::before { content:'▸ '; color:var(--accent); font-weight:700; }
+  details[open] summary::before { content:'▾ '; }
+  details[open] summary { background:var(--accent-soft); color:var(--accent); }
+  details .ans { padding:11px 15px; font-size:.85rem; line-height:1.6; border-top:1px dashed var(--border); color:var(--text); }
+  details .ans b { color:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; margin:8px 0; }
+  th, td { padding:7px 10px; text-align:left; border-bottom:1px solid var(--border-soft); }
+  th { color:var(--text-muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.5px; }
+  td b { color:var(--accent); }
+  .search { width:100%; padding:11px 15px; border-radius:11px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.88rem; margin-bottom:16px; font-family:inherit; transition:border-color .15s,box-shadow .15s; }
+  .search:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  .sub-nav { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+  .sub-btn { padding:8px 14px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text-muted); font-size:.84rem; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s; }
+  .sub-btn:hover { border-color:var(--accent); }
+  .sub-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px var(--accent-glow); }
+  .sub-pane { display:none; }
+  .sub-pane.active { display:block; }
+  .law h3 { font-size:.95rem; margin:22px 0 8px; color:var(--accent); padding-bottom:4px; border-bottom:1px dashed var(--border); }
+  .law h3:first-child { margin-top:0; }
+  .law p { font-size:.83rem; line-height:1.65; margin:5px 0; }
+  .law p b { color:var(--accent); }
+  .law .note-u { color:var(--text-muted); font-size:.8rem; padding-left:12px; border-left:2px solid var(--border); margin-left:4px; }
+  footer { margin-top:30px; padding:22px; text-align:center; font-size:.78rem; color:var(--text-muted); line-height:1.8; border-top:1px solid var(--border); background:var(--surface); }
+  footer .name { color:var(--accent); font-weight:600; }
+  .qbtn { padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:.8rem; font-family:inherit; transition:all .15s; }
+  .qbtn:hover { border-color:var(--accent); color:var(--accent); }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; align-items:start; }
+  .rules-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); grid-auto-rows:1fr; gap:16px; align-items:stretch; }
+  .rules-grid .card { display:flex; flex-direction:column; margin-bottom:0; min-height:260px; }
+  .rules-grid .card .card-body { flex:1; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--accent); color:#fff; padding:11px 24px; border-radius:999px; font-size:.86rem; font-weight:600; box-shadow:var(--shadow-lg); opacity:0; transition:all .3s; z-index:999; pointer-events:none; }
+  .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  .calc-layout { display:grid; grid-template-columns:1fr 1fr 1fr 320px; gap:16px; align-items:start; }
+  .calc-col, .calc-side { display:flex; flex-direction:column; gap:16px; }
+  .calc-col > .card, .calc-side > .card { margin-bottom:0; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group label { font-size:.8rem; color:var(--text-muted); font-weight:700; }
+  .form-group input, .form-group select, .form-group textarea { padding:9px 13px; border:1px solid var(--border); border-radius:9px; background:var(--surface); color:var(--text); font-family:inherit; font-size:.9rem; transition:border-color .15s,box-shadow .15s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-glow); }
+  .prem-actions-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .prem-actions-row button { padding:10px 16px; border-radius:9px; font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer; border:1px solid; transition:all .15s; }
+  .prem-actions-row .btn-add { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 4px 12px var(--accent-glow); }
+  .prem-actions-row .btn-add:hover { background:var(--accent-hover); border-color:var(--accent-hover); }
+  .prem-actions-row .btn-copy-code { background:var(--surface-2); color:var(--text); border-color:var(--border); }
+  .prem-actions-row .btn-copy-code:hover { background:var(--accent-soft); color:var(--accent); border-color:var(--accent-soft); }
+  .prem-actions-row .btn-clear { background:var(--surface-2); color:var(--text); border-color:var(--border); }
+  .prem-actions-row .btn-clear:hover { background:var(--err-bg); color:var(--err-text); border-color:var(--err-border); }
+  .prem-item { display:flex; justify-content:space-between; align-items:center; padding:13px 15px; background:var(--surface-2); border:1px solid var(--border); border-radius:9px; margin-bottom:8px; }
+  .prem-info { font-size:.85rem; line-height:1.5; }
+  .prem-info b { color:var(--accent); }
+  .prem-actions { display:flex; gap:4px; }
+  .prem-actions button { background:none; border:none; color:var(--accent); cursor:pointer; font-size:.8rem; padding:4px 8px; border-radius:4px; transition:background .2s; font-family:inherit; }
+  .prem-actions button:hover { background:var(--accent-soft); }
+  .prem-actions button.del { color:var(--err-text); }
+  .prem-actions button.del:hover { background:var(--err-bg); }
+  #prem-preview, #pun-preview { width:100%; padding:11px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:monospace; font-size:.85rem; resize:vertical; }
+  @media (max-width:1250px) { .calc-layout { grid-template-columns:1fr 1fr; } .calc-side { grid-column:1/-1; } .calc-side .note-list { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; } .actions { flex-direction:row; } }
+  @media (max-width:800px) { .calc-layout { grid-template-columns:1fr; } .calc-side .note-list { grid-template-columns:1fr; } .actions { flex-direction:column; } .grid-2 { grid-template-columns:1fr; } .form-grid { grid-template-columns:1fr; } main { padding:14px; } }
+  @media (max-width:700px) { header { padding:12px 14px; } nav { position:static; } .header-text h1 { font-size:1rem; } #clock { width:100%; text-align:left; margin-left:0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✚</div>
+  <div class="header-text">
+    <h1>Интерфейс старшего состава</h1>
+    <p>Больница · Россия Онлайн · Тверской</p>
+  </div>
+  <div id="clock">
+    <b id="clockTime">--:--:--</b>
+    <span id="shiftBadge" class="day">☀️ Дневная смена</span>
+  </div>
+  <div class="controls-wrap">
+    <div class="color-picker">
+      <button class="color-btn" id="colorBtn">
+        <span class="color-dot" id="colorDot" style="background:#f97316;"></span>
+        <span id="colorLabel">Оранжевая</span><span>▾</span>
+      </button>
+      <div class="color-menu" id="colorMenu">
+        <div class="color-option" data-color="blue"><span class="color-dot" style="background:#2f6fed;"></span>Синяя</div>
+        <div class="color-option" data-color="pink"><span class="color-dot" style="background:#db2777;"></span>Розовая</div>
+        <div class="color-option" data-color="green"><span class="color-dot" style="background:#16a34a;"></span>Зелёная</div>
+        <div class="color-option" data-color="purple"><span class="color-dot" style="background:#7c3aed;"></span>Фиолетовая</div>
+        <div class="color-option" data-color="cyan"><span class="color-dot" style="background:#0891b2;"></span>Бирюзовая</div>
+        <div class="color-option" data-color="orange"><span class="color-dot" style="background:#f97316;"></span>Оранжевая</div>
+        <div class="color-option" data-color="yellow"><span class="color-dot" style="background:#ca8a04;"></span>Жёлтая</div>
+        <div class="color-option" data-color="red"><span class="color-dot" style="background:#dc2626;"></span>Красная</div>
+        <div class="color-option" data-color="brown"><span class="color-dot" style="background:#92400e;"></span>Коричневая</div>
+        <div class="color-option" data-color="gray"><span class="color-dot" style="background:#64748b;"></span>Серая</div>
+        <div class="color-option" data-color="black"><span class="color-dot" style="background:#1e293b;"></span>Чёрная</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему">
+      <span class="icon icon-sun">☀</span>
+      <span class="switch-track"><span class="switch-knob"></span></span>
+      <span class="icon icon-moon">☾</span>
+    </button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button class="tab-btn active" data-tab="home">🏠 Главная</button>
+  <button class="tab-btn" data-tab="calc">🧮 Калькулятор</button>
+  <button class="tab-btn" data-tab="exam">🎓 ЭКЗАМЕН</button>
+  <button class="tab-btn" data-tab="rules">📜 Регламент</button>
+  <button class="tab-btn" data-tab="law">⚖️ Законка</button>
+  <button class="tab-btn" data-tab="vesh">📣 Вещание</button>
+  <button class="tab-btn" data-tab="premium">🏆 Премиальный список</button>
+  <button class="tab-btn" data-tab="punish">⚖️ Взыскания</button>
+</nav>
+
+<main>
+  <section class="tab-pane active" id="tab-home">
+    <div class="grid-2" style="grid-template-columns:1fr 1fr;">
+      <div class="card"><h2>🕐 Смены</h2><div class="card-body"><table><tr><td>☀️ День Пн–Пт</td><td><b>10:00–22:00</b></td></tr><tr><td>☀️ День Сб–Вс</td><td><b>11:00–22:00</b></td></tr><tr><td>🌙 Ночь Пн–Пт</td><td><b>22:00–10:00</b></td></tr><tr><td>🌙 Ночь Сб–Вс</td><td><b>22:00–11:00</b></td></tr><tr><td>🍽 Обед</td><td><b>14:00–15:00</b> · ×2 балла</td></tr></table><p class="hint" style="margin-top:8px;padding:0;background:none;border:none">Ночная необязательна. Максимум 12 часов в сутки.</p></div></div>
+      <div class="card"><h2>⚡ Краткая сводка</h2><div class="card-body"><ul><li>📈 Недельник: <b>300 б</b> (средний) / <b>400 б</b> (инструктор, 200+ инстр.)</li><li>🗓 Сдача: <b>Чт 00:00 — Сб 23:59</b></li><li>⬆️ Повышение: <b>1 ранг в сутки</b></li><li>💊 Склад: парацетамол 48 · эпинефрин 20 · уголь 24 · азитромицин 24 · ИРП 3</li><li>📝 Вступительный тест: <b>16/20</b></li><li>📣 Вещание: макс <b>2 в сутки</b>, 5 б каждое</li></ul></div></div>
+      <div class="card"><h2>👔 Старший состав</h2><div class="card-body">
+        <p style="font-weight:700;color:var(--accent);font-size:0.82rem;margin:6px 0 4px">ЗАВЕДУЮЩИЙ ОТДЕЛА СМП:</p>
+        <ul style="margin-top:0"><li>🔷 Зав.СМП│BOSS Мирра Маршал│15917</li></ul>
+        <p style="font-weight:700;color:var(--accent);font-size:0.82rem;margin:10px 0 4px">ЗАМЕСТИТЕЛИ ЗАВЕДУЮЩЕГО ОТДЕЛА СМП:</p>
+        <ul style="margin-top:0"><li>🔹 З.З.СМП│Hello Kitty Михаил Гончаров│119735</li><li>🔹 З.З.СМП│Михаил Мороз│24311</li><li>🔹 З.З.СМП│Егор Семецкий│27518</li><li>🔹 З.З.СМП│Валерия Семецкая│70673</li></ul>
+        <p style="font-weight:700;color:var(--accent);font-size:0.82rem;margin:10px 0 4px">ИНСТРУКТОРЫ:</p>
+        <ul style="margin-top:0"><li>Инст.СМП│Kizaru Евгений Онегин│5341</li><li>Инст.СМП│Евгений Соколов│118228</li><li>Инст.СМП│Ксения Левакова│8294</li><li>Инст.СМП│Николай Мурадов│112269</li><li>Инст.СМП│Артём Комиссаров│2324</li><li>Инст.СМП│Star Юлия Резовцева│29852</li></ul>
+        <p class="hint" style="margin-top:10px;padding:0;background:none;border:none">Иерархия: Инструктор → З.З.СМП → Зав.СМП → старший АБ → Зав. больницей → ЗГВ → ГВ</p>
+      </div></div>
+      <div class="card"><h2>⏰ Дедлайны повышений (Устав 3.6.1)</h2><div class="card-body"><table><tr><th>Переход</th><th>Срок подачи</th><th>Переход</th><th>Срок подачи</th></tr><tr><td>1 → 2</td><td><b>24 часа</b></td><td>5 → 6</td><td><b>144 часа</b></td></tr><tr><td>2 → 3</td><td><b>48 часов</b></td><td>6 → 7</td><td><b>192 часа</b></td></tr><tr><td>3 → 4</td><td><b>72 часа</b></td><td>7 → 8</td><td><b>240 часов</b></td></tr><tr><td>4 → 5</td><td><b>96 часов</b></td><td>8 → 9</td><td><b>312 часов</b></td></tr></table></div></div>
+    </div>
+  </section>
+  <section class="tab-pane" id="tab-calc">
+    <div class="calc-layout">
+      <div class="calc-col">
+        <div class="card"><h2>🚑 ПМП</h2>
+          <div class="row"><div class="label">ПМП день (10:00–22:00)</div><span class="pts">3 б.</span><div class="spin"><input type="number" value="0" data-pts="3" data-group="pmp" id="c_pmpD"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">ПМП ночь (22:00–10:00)</div><span class="pts">5 б.</span><div class="spin"><input type="number" value="0" data-pts="5" data-group="pmp" id="c_pmpN"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">ПМП в больнице</div><span class="pts">1 б.</span><div class="spin"><input type="number" value="0" data-pts="1" data-group="other" id="c_pmpH"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Отменённые ПМП</div><span class="pts">1 б.</span><div class="spin"><input type="number" value="0" data-pts="1" data-group="other" id="c_cancel"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Обучающие ПМП день</div><span class="pts">5 б.</span><div class="spin"><input type="number" value="0" data-pts="5" data-group="practice" id="c_prD"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Обучающие ПМП ночь</div><span class="pts">7 б.</span><div class="spin"><input type="number" value="0" data-pts="7" data-group="practice" id="c_prN"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+        <div class="card"><h2>💊 Таблетки</h2>
+          <div class="row"><div class="label">Таблетки</div><span class="pts">1 б.</span><div class="spin"><input type="number" value="0" data-pts="1" data-group="tab" id="c_tab"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+        <div class="card"><h2>💉 Вакцинация</h2>
+          <div class="row"><div class="label">Вакцина</div><span class="pts">2 б.</span><div class="spin"><input type="number" value="0" data-pts="2" data-group="vac" id="c_vak"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вакцина ночь</div><span class="pts">3 б.</span><div class="spin"><input type="number" value="0" data-pts="3" data-group="vac" id="c_vakN"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вылечить болезнь</div><span class="pts">2 б.</span><div class="spin"><input type="number" value="0" data-pts="2" data-group="med" id="c_heal"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вылечить болезнь ночь</div><span class="pts">3 б.</span><div class="spin"><input type="number" value="0" data-pts="3" data-group="med" id="c_healN"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">ОМС или ДМС</div><span class="pts">4 б.</span><div class="spin"><input type="number" value="0" data-pts="4" data-group="med" id="c_oms"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+      </div>
+      <div class="calc-col">
+        <div class="card lunch"><h2>🍽 Обед ×2 (14:00–15:00)</h2>
+          <div class="hint">Работа в обед удваивается. Инструкторская в обед не удваивается.</div>
+          <div class="row"><div class="label">ПМП в обед</div><span class="pts">6 б.</span><div class="spin"><input type="number" value="0" data-pts="6" data-group="pmp" id="c_lPmp"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Обучающие ПМП в обед</div><span class="pts">10 б.</span><div class="spin"><input type="number" value="0" data-pts="10" data-group="practice" id="c_lPr"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Таблетка в обед</div><span class="pts">2 б.</span><div class="spin"><input type="number" value="0" data-pts="2" data-group="tab" id="c_lTab"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вакцина в обед</div><span class="pts">4 б.</span><div class="spin"><input type="number" value="0" data-pts="4" data-group="vac" id="c_lVak"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вылечить болезнь в обед</div><span class="pts">4 б.</span><div class="spin"><input type="number" value="0" data-pts="4" data-group="med" id="c_lHeal"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">ОМС/ДМС в обед</div><span class="pts">8 б.</span><div class="spin"><input type="number" value="0" data-pts="8" data-group="med" id="c_lOms"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+        <div class="card"><h2>🎪 Мероприятия</h2>
+          <div class="hint">1 мероприятие = 1 балл.</div>
+          <div class="row"><div class="label">Мероприятие</div><span class="pts">1 б.</span><div class="spin"><input type="number" value="0" data-pts="1" data-group="med" id="c_event"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+        <div class="card instr"><h2>👨‍🏫 Инструкторская</h2>
+          <div class="row"><div class="label">Проверка отчётов</div><span class="pts">10 б.</span><div class="spin"><input type="number" value="0" data-pts="10" data-group="instr" id="c_chk"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Проведение экзамена</div><span class="pts">5 б.</span><div class="spin"><input type="number" value="0" data-pts="5" data-group="instr" id="c_exam"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Проверка дежурств</div><span class="pts">10 б.</span><div class="spin"><input type="number" value="0" data-pts="10" data-group="instr" id="c_dej"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Вещание</div><span class="pts">5 б.</span><div class="spin"><input type="number" value="0" data-pts="5" data-group="instr" id="c_vesh"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Брифинг (без отчёта)</div><span class="pts">15 б.</span><div class="spin"><input type="number" value="0" data-pts="15" data-group="instr" id="c_brif1"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Брифинг (с отчётом)</div><span class="pts">20 б.</span><div class="spin"><input type="number" value="0" data-pts="20" data-group="instr" id="c_brif2"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+          <div class="row"><div class="label">Запрос на взыскание</div><span class="pts">10 б.</span><div class="spin"><input type="number" value="0" data-pts="10" data-group="instr" id="c_vin"><span class="spin-btns"><button data-d="1">▲</button><button data-d="-1">▼</button></span></div><div class="sum">0</div></div>
+        </div>
+      </div>
+      <div class="calc-col">
+        <div class="card"><h2>📊 Итог</h2>
+          <div class="total-wrap"><div class="total-bar"><div class="totals"><div class="total-block instr"><div class="label">Инструкторские</div><div class="value" id="totalInstr">0</div></div><div class="total-block"><div class="label">Больничные</div><div class="value" id="totalMed">0</div></div><div class="total-block main"><div class="label">Итого</div><div class="value" id="totalAll">0</div></div></div></div></div>
+          <div class="norm-block"><h3>🎯 Норма недельника</h3><select id="normSel" class="rank-select"><option value="300">🧑‍⚕️ Средний состав — 300</option><option value="400">👨‍🏫 Инструктор — 400 (200+ инстр.)</option></select><div class="progress"><i id="normBar" style="width:0%"></i></div><p class="norm-text" id="normText">До нормы: 300</p><p class="norm-warn" id="instWarn"></p></div>
+        </div>
+        <div class="card"><h2>⬆️ Проверка на повышение</h2>
+          <div class="norm-block"><select id="rankType" class="rank-select"><option value="mid">🧑‍⚕️ Средний состав</option><option value="instr">👨‍🏫 Инструктор</option></select><select id="rankSel" class="rank-select"><option value="0">3 → 4 · 40 ПМП</option><option value="1">4 → 5 · 50 ПМП · 5 вакцин · 250 б.</option><option value="2">5 → 6 · 60 ПМП · 10 вакцин · 300 б.</option><option value="3">6 → 7 · 70 ПМП · 15 вакцин · 350 б.</option><option value="4">7 → 8 · 80 ПМП · 20 вакцин · 400 б.</option><option value="5">8 → 9 · 100 ПМП · 25 вакцин · 500 б.</option></select></div>
+          <div class="rank-check" id="rankCheck"></div>
+        </div>
+      </div>
+      <div class="calc-side">
+        <div class="card"><h2>📝 Замечание к отчёту</h2><div class="note-group-title">❌ Причины непринятия</div><div class="note-list" id="noteBad"></div><div class="note-group-title good">✅ Хорошие результаты</div><div class="note-list" id="noteGood"></div></div>
+        <div class="actions"><button class="btn-reset" onclick="resetCalcValues()">🗑 Обнулить значения</button><button class="btn-copy" onclick="copyCalc()">📋 Скопировать итог</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="tab-exam">
+    <input class="search" id="examSearch" placeholder="🔍 Поиск по вопросам и ответам…">
+    <div class="sub-nav" id="examNav"></div>
+    <div id="examList"></div>
+  </section>
+
+  <section class="tab-pane" id="tab-rules">
+    <div class="rules-grid">
+      <div class="card"><h2>🏥 Роль отдела СМП</h2><div class="card-body"><ul><li>🚨 Выезды на места происшествий (аварии, ЧС, мероприятия)</li><li>🏥 Дежурства в больницах</li><li>💉 Вакцинация (приоритет у СМП на дежурстве)</li><li>💊 Выдача таблеток при отсутствии интернов</li><li>📄 Выдача справок с квалификацией «Терапевт» (с 5 ранга)</li></ul><p class="hint" style="padding:0;background:none;border:none">Цвет отдела — <span class="red-word">КРАСНЫЙ</span>. Инструкторов до 10.</p></div></div>
+      <div class="card"><h2>👔 Дресс-код и бодикамера</h2><div class="card-body"><ul><li>Форма из раздела «Индивидуальное», строго по каналу</li><li>⛔ Менять элементы формы запрещено (ст. 3.19 ВУ)</li><li>Инструкторы — расцветка 1/3</li><li>Бодикамера Dozor или мини-камера при исполнении (2.23)</li><li>Настройка: F2 → Настройки → Назначение клавиш</li></ul></div></div>
+      <div class="card"><h2>⛔ Сотруднику СМП запрещено</h2><div class="card-body"><ul><li>Задерживаться на вызове (3.2), игнорировать рацию (3.7)</li><li>Провозить посторонних в АСМП (3.3)</li><li>ПМП в зоне перестрелки (3.16)</li><li>Заезжать на территорию Армии/ФСБ без сопровождения (3.15)</li><li>Парковать АСМП у главного входа &gt; 5 мин (3.12)</li><li>Оставлять АСМП вне парковки (3.14)</li><li>Нарушать очередность вакцинации (3.17)</li><li>Проводить практику интернам (3.20)</li><li>Брать больше нормы медикаментов (3.10)</li></ul></div></div>
+      <div class="card"><h2>⚖️ Наказания и отработки</h2><div class="card-body"><table><tr><th>Взыскание</th><th>Отработка</th><th>Срок</th></tr><tr><td>Строгий 1/3</td><td>65 вызовов или 50 000 ₽</td><td>48 ч</td></tr><tr><td>Строгий 2/3</td><td>100 вызовов или 75 000 ₽</td><td>48 ч</td></tr><tr><td>Переаттестация</td><td>2 попытки</td><td>48 ч</td></tr></table><ul style="margin-top:8px"><li>3 строгих = увольнение с ЧС</li><li>С выговором нельзя повышаться</li><li>Выговор только в течение 48 часов (12.12 ВУ)</li></ul></div></div>
+      <div class="card"><h2>🕐 Перерывы и отпуска</h2><div class="card-body"><ul><li>☕ Перерыв до 30 мин раз в час, макс 4/день</li><li>🍽 Обед 1–2 часа раз в день</li><li>➕ Доп. перерыв 2 ч при 6+ часах работы</li><li>🌴 OOC — до 14 дней/мес; IC — до 3 дней раз в 2 нед</li><li>⛔ Отпуск не дают с активным строгим</li></ul></div></div>
+      <div class="card"><h2>📢 Брифинги</h2><div class="card-body"><ul><li>Явка обязательна (ст. 3.12 ВУ) — строгий выговор</li><li>AFK/перерыв/отпуск после объявления запрещены</li><li>Объявление — <b>╭📢・объявление-брифинга</b></li><li>Отчёт — <b>┃🗓️・отчет-после-брифинга</b></li></ul></div></div>
+      <div class="card"><h2>🩺 Прочее</h2><div class="card-body"><ul><li>Медсправка действует 30 дней</li><li>10 минут на приезд на вызов (3.1 ВУ)</li><li>Переводы: 5 ранг — общие, в АБ с 6, в СМП с 3</li></ul></div></div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="tab-law">
+    <div class="sub-nav"><button class="sub-btn active" data-sub="ustav">⚖️ Устав Больницы</button><button class="sub-btn" data-sub="pgo">🏛 Правила госорганизаций</button></div>
+    <div class="sub-pane active" id="sub-ustav">
+      <div class="card">
+        <h2>⚖️ Устав Больницы — выдержка для СМП</h2>
+        <div class="hint">Только положения, касающиеся работы СМП · утверждён ГВ Владом Шматко · обновлено 13.11.2026</div>
+        <div class="card-body law">
+          <h3>📌 Общие положения</h3>
+          <p><b>1.8.</b> Любой отчёт, отправленный сотрудниками Больницы, считается официальной фото-/видеофиксацией действия и свидетельствует о том, что на отчёт можно опираться при выдаче наказания в случае выявленного нарушения.</p>
+          <p><b>1.12.</b> Каждый отдел имеет регламент отдела и систему повышения.</p>
+          <h3>🚑 Отдел Скорой медицинской помощи (СМП)</h3>
+          <p><b>2.7.</b> Обязанности СМП:</p>
+          <ul><li>оказание первой медицинской помощи на вызовах;</li><li>дежурство во всех больницах;</li><li>выдача таблеток;</li><li>выдача вакцин.</li></ul>
+          <p><b>2.7.1.</b> СМП — неограниченное количество сотрудников основного состава.</p>
+          <p><b>2.9.</b> Отделы могут иметь инструкторов. В СМП допускается <b>10 инструкторов</b>.</p>
+          <h3>📋 Общие обязанности сотрудников</h3>
+          <p><b>3.1.</b> На выезд — <b>10 минут</b>.</p>
+          <p><b>3.2.</b> Обеспечивать эпидемиологическую безопасность.</p>
+          <p><b>3.3.</b> Правильное хранение и учёт препаратов и оборудования.</p>
+          <p><b>3.4.</b> Медикаменты при себе: парацетамол — 48, эпинефрин — 20, уголь — 10, азитромицин — 10, ИРП — 3, бинты — 20.</p>
+          <p><b>3.6.1.</b> Сроки повышения: 1→2 — 24 ч; 2→3 — 48 ч; 3→4 — 72 ч; 4→5 — 96 ч; 5→6 — 144 ч; 6→7 — 192 ч; 7→8 — 240 ч; 8→9 — 312 ч.</p>
+          <p><b>3.9.</b> Вне очереди помощь госслужбам при исполнении.</p>
+          <p><b>3.10.</b> Госпитализация — в ближайшую больницу.</p>
+          <p><b>3.12.</b> Явка на брифинг обязательна; перерыв/выезд из Москвы/отдых после объявления запрещены.</p>
+          <p><b>3.13.</b> Во время дежурства — на закреплённых местах.</p>
+          <p><b>3.13.1.</b> Выдача вакцин/парацетамола допускается в медицинском салоне АСМП.</p>
+          <p><b>3.16.</b> Недельный отчёт — <b>с 00:00 четверга до 23:59 субботы</b>; не менее нормы баллов.</p>
+          <p><b>3.17.</b> Полис ОМС/ДМС действителен <b>14 дней</b>.</p>
+          <p><b>3.18.</b> Отчёт после брифинга — в спецканал.</p>
+          <p><b>3.19.</b> Соблюдать регламент отдела.</p>
+          <p><b>3.23.</b> Вести учёт служебной деятельности.</p>
+          <h3>🕒 Рабочий день</h3>
+          <p><b>7.1.</b> День: Пн–Пт 10:00–22:00; Сб–Вс 11:00–22:00. Ночь: Пн–Пт 22:00–10:00; Сб–Вс 22:00–11:00. Обед 14:00–15:00 (<b>×2</b>). Ночная необязательна, максимум 12 ч/сутки.</p>
+          <p><b>7.2.</b> Перерыв до 30 мин, не чаще 1 раза в час, максимум 4/день. Покидать комнату отдыха и снимать форму запрещено.</p>
+          <p><b>7.2.1.</b> Перерыв на отдых и питание — 1–2 ч при пребывании на рабочем месте не менее 2 ч.</p>
+          <p><b>7.2.2.</b> При службе более 6 ч — дополнительный перерыв до 2 ч.</p>
+          <h3>⚖️ Взыскания и отработка (СМП)</h3>
+          <p><b>9.2.</b> Виды: устный (1/2), выговор (1/3), строгий (2/3), понижение, переаттестация, увольнение. 3/3 — увольнение.</p>
+          <p><b>9.4.</b> Сроки: устный — без ограничений; выговор — 48 ч (старший — 72 ч); строгий — 48 ч.</p>
+          <p><b>9.10.</b> Отработка СМП:</p>
+          <ul><li>Устный 1/2 — <b>15 вызовов</b> или 15 000 ₽;</li><li>Выговор 1/3 — <b>25 вызовов</b> или 35 000 ₽;</li><li>Строгий 2/3 — <b>40 вызовов</b>.</li></ul>
+          <h3>⬆️ Повышение</h3>
+          <p><b>10.1.</b> Без активных выговоров.</p>
+          <p><b>10.1.1.</b> По регламентированной системе.</p>
+          <p><b>10.1.2.</b> Обход системы запрещён → понижение.</p>
+          <h3>💰 Премирование</h3>
+          <p><b>14.4.</b> С должности Ординатор (5) и при наличии недельного отчёта.</p>
+          <p><b>14.5.</b> Без отчёта премии нет.</p>
+          <p><b>14.6.</b> Активный строгий выговор — не допускается.</p>
+          <p><b>14.8.</b> «Иммунитет» — снятие 1 штрафного балла на неделю.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sub-pane" id="sub-pgo">
+      <div class="card">
+        <h2>🏛 Правила государственных организаций</h2>
+        <div class="hint">С <a href="https://forum.russia.online/threads/pravila-gosudarstvennykh-organizatsii.11/" target="_blank" style="color:var(--accent)">forum.russia.online</a> · опубликованы 05.08.2026</div>
+        <div class="card-body law"><p style="color:var(--text-muted);font-size:0.85rem">В разработке...</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="tab-pane" id="tab-vesh">
+    <div class="grid-2">
+      <div class="card"><h2>📣 Правила вещания</h2><div class="card-body"><ul><li>Через фракционную рацию <b>/fb</b></li><li>Запись — <b>┃📣・вещание-смп</b>; макс <b>2 в сутки</b></li><li>Запись нового дня — после <b>22:00</b></li><li>Публикация в рацию — не позднее <b>20 минут</b></li><li>Отчёт: форма + <b>полноэкранный скриншот</b></li><li>После галочки — <b>5 баллов</b> инструкторской</li></ul><h3 style="color:var(--accent);font-size:0.85rem;margin-top:12px">📝 Форма</h3><div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:11px;font-family:monospace;font-size:0.82rem;margin:8px 0">@ВашТег<br>12:00<br>@Старший состав СМП</div><button class="qbtn" data-copy="@ВашТег&#10;12:00&#10;@Старший состав СМП">📋 Скопировать</button></div></div>
+      <div class="card"><h2>📻 Тен-коды</h2><div class="card-body"><table><tr><th>Код</th><th>Значение</th></tr><tr><td><b>10-0</b></td><td>Отмена / отбой</td></tr><tr><td><b>10-1</b></td><td>Не принял, повторите</td></tr><tr><td><b>10-4</b></td><td>Принято</td></tr><tr><td><b>10-5</b></td><td>Повторите последнее</td></tr><tr><td><b>10-6</b></td><td>Не принял / нет</td></tr><tr><td><b>10-7</b></td><td>Конец связи</td></tr><tr><td><b>10-20</b></td><td>Локация / местоположение</td></tr></table></div></div>
+      <div class="card"><h2>👀 Проверка дежурств</h2><div class="card-body"><ul><li>Проверить дежурных в обеих больницах</li><li>Отписать в <b>┃👀・проверка-дежурств</b></li><li>Каждая проверка = <b>10 баллов</b> инструкторской</li></ul><h3 style="color:var(--accent);font-size:0.85rem;margin-top:12px">📝 Форма</h3><div style="background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:11px;font-family:monospace;font-size:0.82rem;margin:8px 0">@ВашТег<br>ГКБ №1 — 2, ГКБ №2 Склиф — 3<br>@Старший состав СМП</div><button class="qbtn" data-copy="@ВашТег&#10;ГКБ №1 — 2, ГКБ №2 Склиф — 3&#10;@Старший состав СМП">📋 Скопировать</button></div></div>
+      <div class="card"><h2>🕐 Тексты по часам</h2><div class="hint">Клик по 📋 копирует текст.</div><div id="veshList" style="padding:0 16px 12px"></div></div>
+    </div>
+  </section>
+
+  <section class="tab-pane" id="tab-premium">
+    <div class="card"><h2>👑 Премиальный список СМП</h2><div class="hint">Добавляйте сотрудников, которых нужно включить в премию.</div><div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Ник</label><input type="text" id="prem-nick" placeholder="Ник Фамилия"></div>
+        <div class="form-group"><label>Статик</label><input type="number" id="prem-static" placeholder="12345"></div>
+        <div class="form-group"><label>Ранг</label><select id="prem-rank">
+          <option value="Ранг 1 | Интерн">Ранг 1 | Интерн</option>
+          <option value="Ранг 2 | Санитар">Ранг 2 | Санитар</option>
+          <option value="Ранг 3 | Лаборант">Ранг 3 | Лаборант</option>
+          <option value="Ранг 4 | Фельдшер">Ранг 4 | Фельдшер</option>
+          <option value="Ранг 5 | Ординатор">Ранг 5 | Ординатор</option>
+          <option value="Ранг 6 | Старший ординатор">Ранг 6 | Старший ординатор</option>
+          <option value="Ранг 7 | Психиатр">Ранг 7 | Психиатр</option>
+          <option value="Ранг 8 | Терапевт">Ранг 8 | Терапевт</option>
+          <option value="Ранг 9 | Хирург">Ранг 9 | Хирург</option>
+          <option value="Ранг 10 | Заведующий отделением">Ранг 10 | Заведующий отделением</option>
+          <option value="Ранг 11 | Зам. зав. отделением" selected>Ранг 11 | Зам. зав. отделением</option>
+          <option value="Ранг 12 | Зам. главного врача">Ранг 12 | Зам. главного врача</option>
+          <option value="Ранг 13 | Главный врач">Ранг 13 | Главный врач</option>
+        </select></div>
+        <div class="form-group"><label>Количество недель</label><input type="number" id="prem-weeks" value="1"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:16px"><label>Набранные баллы</label><input type="number" id="prem-points" value="0"></div>
+      <div class="prem-actions-row"><button class="btn-add" id="prem-add">➕ Добавить в список</button><button class="btn-copy-code" id="prem-copy">📋 Скопировать код</button><button class="btn-clear" id="prem-clear">🗑 Очистить список</button></div>
+    </div></div>
+    <div class="card"><h2>Список</h2><div class="card-body" id="prem-list"><p class="hint">Список пуст.</p></div></div>
+    <div class="card"><h2>Предпросмотр сообщения</h2><div class="card-body"><textarea id="prem-preview" rows="6" readonly></textarea></div></div>
+  </section>
+
+  <section class="tab-pane" id="tab-punish">
+    <div class="card"><h2>⚖️ Взыскания</h2><div class="hint">Заполните данные для формирования протокола о взыскании.</div><div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Кто подаёт — Имя Фамилия</label><input type="text" id="pun-from-name" placeholder="Имя Фамилия"></div>
+        <div class="form-group"><label>Статик подающего</label><input type="text" id="pun-from-static" placeholder="Статик"></div>
+        <div class="form-group"><label>Кто провинился — Имя Фамилия</label><input type="text" id="pun-to-name" placeholder="Имя Фамилия"></div>
+        <div class="form-group"><label>Статик нарушителя</label><input type="text" id="pun-to-static" placeholder="Статик"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label>Причина (Пункт устава)</label><select id="pun-reason">
+        <option value="3.16. Каждый сотрудник Больницы обязан еженедельно предоставлять отчет о проделанной работе в установленной форме в канале своего отделения — “Недельный отчет”, в срок с 00:00 четверга до 23:59 субботы текущей недели.">3.16. Недельный отчет</option>
+        <option value="5.3. Медицинский сотрудник обязан во время рабочего времени находиться на рабочем месте.">5.3. Не на рабочем месте</option>
+        <option value="5.4. Сотруднику организации запрещено игнорировать фракционную рацию.">5.4. Игнорирование рации</option>
+        <option value="5.6. Сотруднику организации строго запрещено оказывать медицинскую помощь во время перестрелок, а также ожидать их окончания.">5.6. ПМП во время перестрелки</option>
+        <option value="5.9. Медицинский сотрудник обязан соблюдать дисциплину и отдавать отчет своим действиям и поступкам в той или иной ситуации.">5.9. Нарушение дисциплины</option>
+        <option value="5.18. Сотруднику организации запрещено ношение маски, перчаток в рабочее время.">5.18. Маска / перчатки</option>
+        <option value="5.37. Запрещено ругаться матом, оскорблять, хамить, неуважительно относиться и унижать граждан, пациентов и коллег, независимо от их положения в обществе и социального статуса.">5.37. Неуважение / мат</option>
+      </select></div>
+      <div class="form-group" style="margin-bottom:14px"><label>Ссылка на доказательство</label><input type="text" id="pun-link" placeholder="https://disk.yandex.ru/..."></div>
+      <div class="form-group" style="margin-bottom:16px"><label>Наказание</label><select id="pun-punish">
+        <option value="Строгий выговор 1/3: 65 вызовов или 50.000р в казну">Строгий выговор 1/3</option>
+        <option value="Строгий выговор 2/3: 100 вызовов или 75.000р в казну">Строгий выговор 2/3</option>
+        <option value="Строгий выговор 3/3: увольнение">Строгий выговор 3/3 (увольнение)</option>
+        <option value="Строгий выговор 3/3: увольнение + ЧС">Строгий выговор 3/3 (увольнение + ЧС)</option>
+      </select></div>
+      <div class="prem-actions-row"><button class="btn-copy-code" id="pun-copy">📋 Скопировать код</button></div>
+    </div></div>
+    <div class="card"><h2>Предпросмотр сообщения</h2><div class="card-body"><textarea id="pun-preview" rows="8" readonly></textarea></div></div>
+  </section>
+</main>
+
+<footer>
+  🚑 Интерфейс старшего состава СМП · Россия Онлайн<br>
+  Разработчик: <span class="name">Гончаров Михаил #119735</span><br>
+  Доработка: <span class="name">Hello</span><br>
+  Тестировщик: <span class="name">Kitty</span>
+</footer>
+<div class="toast" id="toast">Скопировано!</div>
+<script>
+const root = document.documentElement;
+root.dataset.theme = localStorage.getItem('smp-theme') || 'light';
+root.dataset.color = localStorage.getItem('smp-color') || 'orange';
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  localStorage.setItem('smp-theme', next);
+});
+
+const colorBtn = document.getElementById('colorBtn');
+const colorMenu = document.getElementById('colorMenu');
+const colorDot = document.getElementById('colorDot');
+const colorLabel = document.getElementById('colorLabel');
+const colorNames = {
+  blue:['Синяя','#2f6fed'], pink:['Розовая','#db2777'], green:['Зелёная','#16a34a'],
+  purple:['Фиолетовая','#7c3aed'], cyan:['Бирюзовая','#0891b2'], orange:['Оранжевая','#f97316'],
+  yellow:['Жёлтая','#ca8a04'], red:['Красная','#dc2626'], brown:['Коричневая','#92400e'],
+  gray:['Серая','#64748b'], black:['Чёрная','#1e293b']
+};
+function updateColorUI(key){
+  const [name,hex] = colorNames[key] || colorNames.blue;
+  colorDot.style.background = hex;
+  colorLabel.textContent = name;
+  document.querySelectorAll('.color-option').forEach(el => el.classList.toggle('active', el.dataset.color === key));
+}
+updateColorUI(root.dataset.color);
+colorBtn.addEventListener('click', e => { e.stopPropagation(); colorMenu.classList.toggle('show'); });
+document.addEventListener('click', e => {
+  if (!colorMenu.contains(e.target) && !colorBtn.contains(e.target)) colorMenu.classList.remove('show');
+});
+document.querySelectorAll('.color-option').forEach(opt => opt.addEventListener('click', () => {
+  const c = opt.dataset.color;
+  root.dataset.color = c;
+  localStorage.setItem('smp-color', c);
+  updateColorUI(c);
+  colorMenu.classList.remove('show');
+}));
+
+document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}));
+document.querySelectorAll('#tab-law .sub-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#tab-law .sub-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('#tab-law .sub-pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('sub-' + b.dataset.sub).classList.add('active');
+}));
+
+function tick(){
+  const n = new Date();
+  document.getElementById('clockTime').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' +
+    String(n.getMinutes()).padStart(2,'0') + ':' +
+    String(n.getSeconds()).padStart(2,'0');
+  const h = n.getHours(), day = n.getDay(), badge = document.getElementById('shiftBadge');
+  const dayStart = (day === 0 || day === 6) ? 11 : 10;
+  if (h >= 14 && h < 15) { badge.className = 'lunch'; badge.textContent = '🍽 Обед · ×2'; }
+  else if (h >= dayStart && h < 22) { badge.className = 'day'; badge.textContent = '☀️ Дневная смена'; }
+  else { badge.className = 'night'; badge.textContent = '🌙 Ночная смена'; }
+}
+tick(); setInterval(tick, 1000);
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+function copyText(txt){
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(txt).then(() => toast('📋 Скопировано')).catch(() => prompt('Скопируйте:', txt));
+  } else prompt('Скопируйте:', txt);
+}
+
+/* ── Калькулятор ── */
+const RANKS_MID = [
+  { pmp:40, vac:0, label:'3 → 4' }, { pmp:50, vac:5, label:'4 → 5' },
+  { pmp:60, vac:10, label:'5 → 6' }, { pmp:70, vac:15, label:'6 → 7' },
+  { pmp:80, vac:20, label:'7 → 8' }, { pmp:100, vac:25, label:'8 → 9' }
+];
+document.querySelectorAll('#tab-calc input[data-pts]').forEach(i => {
+  i.addEventListener('input', () => {
+    i.value = i.value.replace(/\D/g,'').slice(0,4) || '0';
+    localStorage.setItem('qty_' + i.id, i.value);
+    calc();
+  });
+  i.closest('.spin').querySelectorAll('.spin-btns button').forEach(btn => {
+    btn.onclick = () => {
+      i.value = Math.max(0, (parseInt(i.value)||0) + parseInt(btn.dataset.d));
+      localStorage.setItem('qty_' + i.id, i.value);
+      calc();
+    };
+  });
+  const saved = localStorage.getItem('qty_' + i.id);
+  if (saved) i.value = saved;
+});
+document.getElementById('normSel').addEventListener('change', calc);
+document.getElementById('rankSel').addEventListener('change', calc);
+document.getElementById('rankType').addEventListener('change', calc);
+
+function calc(){
+  let instr = 0, med = 0;
+  const g = { pmp:0, vac:0, tab:0 };
+  document.querySelectorAll('#tab-calc input[data-pts]').forEach(inp => {
+    const q = parseInt(inp.value) || 0;
+    const p = parseInt(inp.dataset.pts);
+    inp.closest('.row').querySelector('.sum').textContent = q * p;
+    if (inp.dataset.group === 'instr') instr += q * p;
+    else med += q * p;
+    if (inp.dataset.group in g) g[inp.dataset.group] += q;
+  });
+  document.getElementById('totalInstr').textContent = instr;
+  document.getElementById('totalMed').textContent = med;
+  document.getElementById('totalAll').textContent = instr + med;
+  const norm = parseInt(document.getElementById('normSel').value);
+  const tot = instr + med;
+  const pct = Math.min(100, Math.round(tot / norm * 100));
+  document.getElementById('normBar').style.width = pct + '%';
+  document.getElementById('normText').innerHTML = tot >= norm
+    ? '✅ <b style="color:var(--good-text)">Норма выполнена</b>'
+    : `До нормы: <b>${norm - tot}</b> (${pct}%)`;
+  document.getElementById('instWarn').textContent = (norm === 400 && instr < 200)
+    ? `⚠️ Инструкторских: ${instr} / 200` : '';
+  const rT = document.getElementById('rankType').value;
+  let h = '';
+  if (rT === 'instr') {
+    const act = g.pmp + g.vac + g.tab;
+    h = `<div class="rk"><span class="${act>=60?'ok':'no'}">${act>=60?'✅':'❌'}</span> Действий: <b>${act}</b> / 60</div>`;
+  } else {
+    const r = RANKS_MID[parseInt(document.getElementById('rankSel').value)];
+    h = `<div class="rk"><span class="${g.pmp>=r.pmp?'ok':'no'}">${g.pmp>=r.pmp?'✅':'❌'}</span> ПМП: <b>${g.pmp}</b> / ${r.pmp}</div>`;
+    if (r.vac) h += `<div class="rk"><span class="${g.vac>=r.vac?'ok':'no'}">${g.vac>=r.vac?'✅':'❌'}</span> Вакцины: <b>${g.vac}</b> / ${r.vac}</div>`;
+  }
+  document.getElementById('rankCheck').innerHTML = h;
+}
+function resetCalcValues(){
+  if (!confirm('Обнулить все значения?')) return;
+  document.querySelectorAll('#tab-calc input[data-pts]').forEach(i => {
+    i.value = 0; localStorage.setItem('qty_' + i.id, 0);
+  });
+  document.querySelectorAll('.note-item input').forEach(c => {
+    c.checked = false; c.closest('.note-item').classList.remove('checked');
+  });
+  calc();
+}
+function copyCalc(){
+  const lines = ['🚑 СМП · расчёт', ''];
+  document.querySelectorAll('#tab-calc input[data-pts]').forEach(inp => {
+    const q = parseInt(inp.value) || 0;
+    if (q > 0) {
+      const label = inp.closest('.row').querySelector('.label').textContent;
+      const p = parseInt(inp.dataset.pts);
+      lines.push(`${label} — ${q} × ${p} = ${q*p} б.`);
+    }
+  });
+  lines.push('', `🏅 ИТОГО: ${document.getElementById('totalAll').textContent} б.`);
+  const act = [...document.querySelectorAll('.note-item input:checked')];
+  if (act.length) { lines.push('', '📝 Замечания:'); act.forEach(i => lines.push('• ' + i.dataset.copy)); }
+  copyText(lines.join('\n'));
+}
+
+/* ── Замечания ── */
+const BAD = [
+  ['📉 Не хватает баллов','❌ Отчёт не принят: не хватает баллов до недельной нормы.'],
+  ['🎥 Бодикамера','❌ Отчёт не принят: нет плашки бодикамеры с красным индикатором.'],
+  ['🕐 Нет даты/времени','❌ Отчёт не принят: не видно даты и времени.'],
+  ['🖥 Не полный экран','❌ Отчёт не принят: скриншоты должны быть полноэкранными со статиком и сервером.'],
+  ['🔗 Фотохостинг','❌ Отчёт не принят: ссылки с запрещённого фотохостинга.'],
+  ['🔢 Нет скобок','❌ Отчёт не принят: не указано количество скриншотов в скобках ( ).'],
+  ['📂 Графа ≠ содержимое','❌ Отчёт не принят: содержимое ссылок не соответствует графе.'],
+  ['🏥 ПМП в больнице','❌ Отчёт не принят: ПМП в больнице посчитаны в общую норму ПМП. Выносятся отдельной строкой.'],
+  ['🍽 Обед не в Доп','❌ Отчёт не принят: работа в обед должна быть в «Доп. баллы» отдельной папкой.'],
+  ['🧮 Ошибка в баллах','❌ Отчёт не принят: баллы посчитаны неверно.'],
+  ['📅 Старая работа','❌ Отчёт не принят: работа до предыдущего отчёта.'],
+  ['✍️ Прочерки','❌ Отчёт не принят: пустые графы без прочерков.']
+];
+const GOOD = [
+  ['📸 Скрины идеальны','✅ Скриншоты оформлены идеально.'],
+  ['🏆 Норма перевыполнена','🏆 Недельная норма перевыполнена — отличная работа!'],
+  ['🧮 Расчёт верен','✅ Баллы посчитаны верно.'],
+  ['🔥 Активность','🔥 Высокая активность на неделе!'],
+  ['👍 Оформление','👍 Отчёт оформлен аккуратно.']
+];
+function makeNotes(id, list, type){
+  const wrap = document.getElementById(id);
+  wrap.innerHTML = '';
+  list.forEach(([label,text]) => {
+    const l = document.createElement('label');
+    l.className = 'note-item ' + type;
+    l.innerHTML = `<input type="checkbox" data-copy="${text.replace(/"/g,'&quot;')}"><span>${label}</span>`;
+    const inp = l.querySelector('input');
+    inp.addEventListener('change', () => l.classList.toggle('checked', inp.checked));
+    wrap.appendChild(l);
+  });
+}
+makeNotes('noteBad', BAD, 'bad');
+makeNotes('noteGood', GOOD, 'good');
+
+/* ── Экзамен ── */
+const EXAMS = [
+  {
+    rank: 'АСМП И ПМП',
+    title: '🚑 АСМП + ПМП + 💊 Лечение',
+    qa: [
+      { q:'С какого ранга разрешено брать АСМП?', a:'С 3-го ранга (Лаборант) и выше.' },
+      { q:'Для чего используется АСМП?', a:'Для выездов на вызовы с целью оказания ПМП, помощи государственным организациям и гражданам.' },
+      { q:'Когда задействуются спецсигналы (сирена, мигалки)?', a:'Только в экстренных ситуациях. На выезды ездим ТОЛЬКО с включённым спецсигналом.' },
+      { q:'Что делать при утере транспорта?', a:'Разрешается взять новый АСМП.' },
+      { q:'Что обязательно сделать при выходе из АСМП?', a:'Закрыть автомобиль.' },
+      { q:'Сколько сотрудников разрешено при совместном патрулировании на АСМП?', a:'Не более 2-х сотрудников. Исключение: помощь младшему составу в передвижении между больницами.' },
+      { q:'Что запрещено делать с рабочим транспортом?', a:'⛔ Оставлять вне территории больницы; предоставлять доступ лицам, не являющимся сотрудниками Больницы; использовать в личных целях.' },
+      { q:'Можно ли принимать вызовы / оказывать ПМП / вакцинировать / выдавать таблетки и справки без формы и бодикамеры?', a:'⛔ Запрещено. Только в рабочей форме и с включённой бодикамерой.' },
+      { q:'Где запрещено находиться и оказывать медицинскую помощь?', a:'⛔ В местах, где ведутся активные боевые действия и/или любые перестрелки.' },
+      { q:'Кому запрещено находиться в АСМП?', a:'⛔ Посторонним лицам. Исключение: транспортировка в пункт оказания медпомощи или с разрешения главного врача / его заместителей.' },
+      { q:'Можно ли требовать или просить дополнительную плату за медицинские услуги?', a:'⛔ Запрещено.' },
+      { q:'Какие причины позволяют уехать с вызова?', a:'✅ Угроза жизни: оружие в руках у окружающих, личная угроза. ✅ Перестрелки: реанимировать и дожидаться её окончания запрещено.' },
+      { q:'Охраняемая территория — это причина уехать или повод запросить сопровождение?', a:'Повод запросить сопровождение или написать администрации. Примеры: здания правительственных учреждений; Тверской районный суд (вся внутренняя территория, кроме холла); административные и процедурные помещения медучреждений, ограждённые и подземные парковки; здания УМВД и УГИБДД (кроме холлов); помещения «Вести Москвы» на 2-м этаже, служебные парковки, этажи, лифты и крыши (кроме холла); пристани госорганизаций.' },
+      { q:'Труднодоступные места (крыша, вода) — это причина уехать?', a:'❌ Ложная причина. На месте вызова не видно труп — пишем админам (F11), просим добыть труп.' },
+      { q:'Приехали на вызов: лежит госник и гражданский. Кого поднимаем первым?', a:'Всегда первым поднимаем госсотрудника.' },
+      { q:'Человек лежит на дороге — что делать?', a:'Отнести на обочину (G — взять на руки, Пробел — бросить). Реанимировать на дороге запрещено. Если G не срабатывает — перекрыть дорогу своим ТС и быстро реанимировать.' },
+      { q:'Приехали на вызов, тела не видно. Действия?', a:'Написать админам в /report, через F11 или F2. Админ скажет, есть ли тело на месте: если есть — телепортирует к вам, если нет — сообщит об этом.' },
+      { q:'Вызов идёт с тайников / диллеров / цехов. Едем?', a:'⛔ НЕ ЕДЕМ ТУДА.' },
+      { q:'На вызове идёт перестрелка или слышна издалека. Действия?', a:'Разворачиваемся, уезжаем, едем на следующий вызов.' },
+      { q:'По пути на вызов увидели человека без сознания. Действия?', a:'Остановиться и реанимировать.' },
+      { q:'Как прекратить реанимацию, если угрожают оружием?', a:'Несколько раз быстро нажать Пробел в мини-игре.' },
+      { q:'На вызове закончился эпинефрин. Действия?', a:'1. Вызвать бригаду СМП (Телефон → Контакты → Скорая помощь). 2. Написать в чат фракции, что закончился эпинефрин. 3. Ожидать бригаду СМП на месте вызова.' },
+      { q:'Порядок лечения заболевания?', a:'1. Попросить снять верхнюю одежду. 2. G → Фракционное → Диагностировать болезнь. 3. Сообщить пациенту, чем он болен (списание автоматическое: ОМС/без ОМС — 4000₽, ДМС — 2000₽). 4. Приступить к лечению: G → Фракционное → Вылечить болезнь.' }
+    ]
+  }
+];
+
+function renderExam(filter = ''){
+  const nav = document.getElementById('examNav');
+  const list = document.getElementById('examList');
+  nav.innerHTML = '';
+  list.innerHTML = '';
+  EXAMS.forEach((block, bi) => {
+    const btn = document.createElement('button');
+    btn.className = 'sub-btn' + (bi === 0 ? ' active' : '');
+    btn.textContent = block.title;
+    btn.onclick = () => {
+      document.querySelectorAll('#examNav .sub-btn').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderBlock(bi, filter);
+    };
+    nav.appendChild(btn);
+  });
+  renderBlock(0, filter);
+
+  function renderBlock(idx, f){
+    const block = EXAMS[idx];
+    list.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'card';
+    const qa = block.qa.filter(item =>
+      !f || (item.q + ' ' + item.a).toLowerCase().includes(f.toLowerCase())
+    );
+    card.innerHTML = `<h2>${block.title}</h2><div class="card-body">` +
+      qa.map(item => `<details><summary>${item.q}</summary><div class="ans">${item.a}</div></details>`).join('') +
+      `</div>`;
+    list.appendChild(card);
+  }
+}
+document.getElementById('examSearch').addEventListener('input', e => renderExam(e.target.value));
+renderExam();
+
+/* ── Вещание ── */
+const VESH = [
+  ['10:00','Доброе утро. Не забывайте включить бодикамеру. Скриншоты без включенной бодикамеры в отчетность не принимаются.'],
+  ['11:00','Дежурство в больницах также является важной частью нашей работы, пожалуйста распределитесь по больницам.'],
+  ['12:00','По всем интересующим вас вопросам вы можете обратиться к инструкторам или заместителям отдела в личные сообщения спецсвязи.'],
+  ['13:00','Пожалуйста, проверяйте свои укладки на количество и комплектность медикаментов. В случае если у вас не оказалось эпинефрина на месте вызова - вызовите 103 с телефона и дождитесь сотрудника больницы.'],
+  ['14:00','Настало время обеденного перерыва. Напоминаю, что работа в обеденный перерыв с 14:00 до 15:00 учитывается в двойном размере по системе баллов.'],
+  ['15:00','Обед завершен. Продолжаем работу. Не забывайте парковать АСМП в отведенных для этого местах.'],
+  ['16:00','Будьте осторожны на ПМП. При угрозе жизни или при перестрелке на месте происшествия немедленно уезжаем.'],
+  ['17:00','По прибытию на ПМП в первую очередь оказываем медицинскую помощь государственным служащим силовых структур на месте происшествия.'],
+  ['18:00','Не забывайте включать бодикамеры, находясь на рабочем месте. Скриншоты с выключенной бодикамерой в отчетность не принимаются.'],
+  ['19:00','По приезду на место вызова, где осуществляется перекрытие военной поставки и при наличии активной перестрелки категорически запрещено оказывать ПМП.'],
+  ['20:00','Напоминаю, для сотрудников 7 ранга и выше введена активность - практика для сотрудников с должностью “Санитар”, в рацию будут поступать запросы, вы на них реагируете, встречаетесь и вместе едете на ПМП, параллельно отвечаете на вопросы. Подробная информация имеется в спецсвязи.'],
+  ['21:00','Дежурство в больницах также является важной частью нашей работы, пожалуйста распределитесь по больницам.'],
+  ['22:00','Дневная смена завершена. Напоминаю, что в ночную смену вы получаете увеличенное количество баллов за ПМП. Ночная смена не является обязательной.']
+];
+function renderVesh(){
+  const wrap = document.getElementById('veshList');
+  wrap.innerHTML = '';
+  VESH.forEach(([time,text]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="label"><b>${time}</b> — ${text}</div><button class="qbtn" data-copy="${text.replace(/"/g,'&quot;')}">📋</button>`;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('.qbtn').forEach(b => b.onclick = () => copyText(b.dataset.copy));
+}
+renderVesh();
+document.querySelectorAll('[data-copy]').forEach(b => {
+  if (!b.closest('#veshList')) b.onclick = () => copyText(b.dataset.copy);
+});
+
+/* ── Премиальный список ── */
+let premList = JSON.parse(localStorage.getItem('prem-list') || '[]');
+function savePrem(){ localStorage.setItem('prem-list', JSON.stringify(premList)); }
+function renderPrem(){
+  const wrap = document.getElementById('prem-list');
+  if (!premList.length) { wrap.innerHTML = '<p class="hint">Список пуст.</p>'; updatePremPreview(); return; }
+  wrap.innerHTML = '';
+  premList.forEach((p, idx) => {
+    const div = document.createElement('div');
+    div.className = 'prem-item';
+    div.innerHTML = `<div class="prem-info"><b>${p.nick}</b> · ${p.static} · ${p.rank} · ${p.weeks} нед. · <b>${p.points}</b> б.</div>
+      <div class="prem-actions"><button data-idx="${idx}" class="del">🗑</button></div>`;
+    div.querySelector('.del').onclick = () => { premList.splice(idx,1); savePrem(); renderPrem(); };
+    wrap.appendChild(div);
+  });
+  updatePremPreview();
+}
+function updatePremPreview(){
+  const lines = premList.map(p => `${p.nick} | ${p.static} | ${p.rank} | ${p.weeks} нед. | ${p.points} б.`);
+  document.getElementById('prem-preview').value = lines.join('\n');
+}
+document.getElementById('prem-add').onclick = () => {
+  const nick = document.getElementById('prem-nick').value.trim();
+  const stat = document.getElementById('prem-static').value.trim();
+  const rank = document.getElementById('prem-rank').value;
+  const weeks = parseInt(document.getElementById('prem-weeks').value) || 1;
+  const points = parseInt(document.getElementById('prem-points').value) || 0;
+  if (!nick || !stat) { toast('⚠️ Заполните ник и статик'); return; }
+  premList.push({ nick, static: stat, rank, weeks, points });
+  savePrem(); renderPrem();
+  document.getElementById('prem-nick').value = '';
+  document.getElementById('prem-static').value = '';
+  document.getElementById('prem-points').value = 0;
+  toast('✅ Добавлено');
+};
+document.getElementById('prem-copy').onclick = () => copyText(document.getElementById('prem-preview').value);
+document.getElementById('prem-clear').onclick = () => {
+  if (!confirm('Очистить список?')) return;
+  premList = []; savePrem(); renderPrem();
+};
+renderPrem();
+
+/* ── Взыскания ── */
+function updatePunPreview(){
+  const fromN = document.getElementById('pun-from-name').value || '—';
+  const fromS = document.getElementById('pun-from-static').value || '—';
+  const toN = document.getElementById('pun-to-name').value || '—';
+  const toS = document.getElementById('pun-to-static').value || '—';
+  const reason = document.getElementById('pun-reason').value;
+  const link = document.getElementById('pun-link').value || '—';
+  const punish = document.getElementById('pun-punish').value;
+  document.getElementById('pun-preview').value =
+`⚖️ ПРОТОКОЛ О ВЗЫСКАНИИ
+
+Кто подаёт: ${fromN} (${fromS})
+Кто провинился: ${toN} (${toS})
+Причина: ${reason}
+Доказательство: ${link}
+Наказание: ${punish}`;
+}
+['pun-from-name','pun-from-static','pun-to-name','pun-to-static','pun-reason','pun-link','pun-punish']
+  .forEach(id => document.getElementById(id).addEventListener('input', updatePunPreview));
+document.getElementById('pun-copy').onclick = () => copyText(document.getElementById('pun-preview').value);
+updatePunPreview();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
