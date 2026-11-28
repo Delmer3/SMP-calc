@@ -1,4 +1,4 @@
-const CACHE = 'smp-v4';
+const CACHE = 'smp-v5';
 const ASSETS = [
   './',
   './index.html',
