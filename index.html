@@ -706,7 +706,9 @@ function copyCalc(){
       lines.push(`${label} — ${q} × ${p} = ${q*p} б.`);
     }
   });
-  lines.push('', `🏅 ИТОГО: ${document.getElementById('totalAll').textContent} б.`);
+  const total = document.getElementById('totalAll').textContent;
+  const norm = parseInt(document.getElementById('normSel').value);
+  lines.push('', `🏅 ИТОГО: ${total} б. (норма ${norm})`);
   const act = [...document.querySelectorAll('.note-item input:checked')];
   if (act.length) { lines.push('', '📝 Замечания:'); act.forEach(i => lines.push('• ' + i.dataset.copy)); }
   copyText(lines.join('\n'));
